@@ -39,7 +39,7 @@ if __name__ == "__main__":
 
     alpha = args.alpha
     l1_ratio = args.l1_ratio
-    mlflow.set_tracking_uri("./mytracks")
+    mlflow.set_tracking_uri("/home/vimalp/mlflow/test3")
     exp = mlflow.set_experiment("exerpiment_1")
     with mlflow.start_run(experiment_id=exp.experiment_id):
     
