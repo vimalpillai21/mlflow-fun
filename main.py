@@ -49,7 +49,7 @@ if __name__ == "__main__":
     print(f"Lifecycle Stage - {exp.lifecycle_stage}")
     print(f"Creation Time - {exp.creation_time}")
     print(f"Artifact Location - {exp.artifact_location}")
-    with mlflow.start_run(experiment_id=exp.experiment_id,run_name="qwer"):
+    with mlflow.start_run(run_id="14ec9bec83bb47508b670adfd4d91157"):
     
         lr = ElasticNet(alpha=alpha, l1_ratio=l1_ratio, random_state=42)
         lr.fit(train_x,train_y)
@@ -66,7 +66,7 @@ if __name__ == "__main__":
         mlflow.log_metric("rmse",rmse)
         mlflow.log_metric("mae",mae)
         mlflow.log_metric("r2",r2)
-        mlflow.sklearn.log_model(lr,"sk_model")    
+        mlflow.sklearn.log_model(lr,"sk_model2")    
         
         
 # mlflow ui --backend-store-uri ./mytracks
