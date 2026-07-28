@@ -40,6 +40,13 @@ if __name__ == "__main__":
 
     alpha = args.alpha
     l1_ratio = args.l1_ratio
+    last_run = mlflow.last_active_run()
+    if last_run:
+        print(f"last active run id - {last_run.info.run_id}")
+        print(f"last active run name - {last_run.info.run_name}")
+
+
+
     mlflow.set_tracking_uri("")
     print(f"tracking uri - {mlflow.get_tracking_uri()}")
     exp = mlflow.set_experiment(experiment_name="experiment_7")
@@ -68,10 +75,12 @@ if __name__ == "__main__":
     mlflow.log_metric("r2",r2)
     mlflow.sklearn.log_model(lr,"sk_model2")    
     run = mlflow.active_run()
-    print(f"Active run id is  {run.info.run_id}")
-    print(f"Active run name is  {run.info.run_name}")
+    print(f"active run name {run.info.run_name}")
+    print(f"active run id {run.info.run_id}")
     mlflow.end_run()
-        
+    last_run = mlflow.last_active_run()
+    print(f"last active run id {last_run.info.run_id}")
+    print(f"last active run name {last_run.info.run_name}")
 # mlflow ui --backend-store-uri ./mytracks
 
 
