@@ -8,7 +8,6 @@ from sklearn.model_selection import train_test_split
 from sklearn.linear_model import ElasticNet
 import mlflow
 import mlflow.sklearn
-from pathlib import Path
 
 import os
 os.environ["MLFLOW_ALLOW_FILE_STORE"] = "true"
@@ -41,24 +40,17 @@ if __name__ == "__main__":
 
     alpha = args.alpha
     l1_ratio = args.l1_ratio
-
     mlflow.set_tracking_uri("")
-    print(f"mlflow tracking uri - {mlflow.get_tracking_uri()}")
-    exp_id = mlflow.create_experiment(name="experiment_4",tags={
-        "version": "v1",
-        "priority": "p1"
-    },
-    artifact_location=Path.cwd().joinpath("myartifacts").as_uri()
-    )
-    exp = mlflow.get_experiment(experiment_id=exp_id)
+    print(f"tracking uri - {mlflow.get_tracking_uri()}")
+    exp = mlflow.set_experiment(experiment_name="experiment_5")
     print(f"Name - {exp.name}")
-    print(f"Exp ID: {exp.experiment_id}")
-    print(f"Tags: {exp.tags}") 
-    print(f"Artifact Location: {exp.artifact_location}")   
-    print(f"Lifecycle Stage: {exp.lifecycle_stage}")
-    print(f"Creation Time: {exp.creation_time}")
+    print(f"Exp ID - {exp.experiment_id}")
+    print(f"Artifact Location - {exp.artifact_location}")
+    print(f"Lifecycle Stage - {exp.lifecycle_stage}")
+    print(f"Creation Time - {exp.creation_time}")
+    print(f"Tags - {exp.tags}")
     with mlflow.start_run(experiment_id=exp.experiment_id):
-
+    
         lr = ElasticNet(alpha=alpha, l1_ratio=l1_ratio, random_state=42)
         lr.fit(train_x,train_y)
 
