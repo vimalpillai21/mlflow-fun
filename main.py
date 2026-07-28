@@ -8,6 +8,7 @@ from sklearn.model_selection import train_test_split
 from sklearn.linear_model import ElasticNet
 import mlflow
 import mlflow.sklearn
+from pathlib import Path
 
 import os
 os.environ["MLFLOW_ALLOW_FILE_STORE"] = "true"
@@ -43,10 +44,12 @@ if __name__ == "__main__":
 
     mlflow.set_tracking_uri("")
     print(f"mlflow tracking uri - {mlflow.get_tracking_uri()}")
-    exp_id = mlflow.create_experiment(name="experiment_3",tags={
+    exp_id = mlflow.create_experiment(name="experiment_4",tags={
         "version": "v1",
         "priority": "p1"
-    })
+    },
+    artifact_location=Path.cwd().joinpath("myartifacts").as_uri()
+    )
     exp = mlflow.get_experiment(experiment_id=exp_id)
     print(f"Name - {exp.name}")
     print(f"Exp ID: {exp.experiment_id}")
