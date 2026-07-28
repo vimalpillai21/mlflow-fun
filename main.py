@@ -49,25 +49,25 @@ if __name__ == "__main__":
     print(f"Lifecycle Stage - {exp.lifecycle_stage}")
     print(f"Creation Time - {exp.creation_time}")
     print(f"Artifact Location - {exp.artifact_location}")
-    with mlflow.start_run(run_id="14ec9bec83bb47508b670adfd4d91157"):
-    
-        lr = ElasticNet(alpha=alpha, l1_ratio=l1_ratio, random_state=42)
-        lr.fit(train_x,train_y)
+    mlflow.start_run(run_id="14ec9bec83bb47508b670adfd4d91157")
 
-        predicted_qualities = lr.predict(test_x)
-        rmse, mae, r2 = eval_metrics(test_y, predicted_qualities)
+    lr = ElasticNet(alpha=alpha, l1_ratio=l1_ratio, random_state=42)
+    lr.fit(train_x,train_y)
 
-        print(f"Elasticnet model (alpha={alpha}, l1_ratio={l1_ratio})")
-        print(f"RMSE: {rmse}")
-        print(f"MAE: {mae}")
-        print(f"R2: {r2}")
-        mlflow.log_param("alpha",alpha)
-        mlflow.log_param("l1_ratio",l1_ratio)
-        mlflow.log_metric("rmse",rmse)
-        mlflow.log_metric("mae",mae)
-        mlflow.log_metric("r2",r2)
-        mlflow.sklearn.log_model(lr,"sk_model2")    
-        
+    predicted_qualities = lr.predict(test_x)
+    rmse, mae, r2 = eval_metrics(test_y, predicted_qualities)
+
+    print(f"Elasticnet model (alpha={alpha}, l1_ratio={l1_ratio})")
+    print(f"RMSE: {rmse}")
+    print(f"MAE: {mae}")
+    print(f"R2: {r2}")
+    mlflow.log_param("alpha",alpha)
+    mlflow.log_param("l1_ratio",l1_ratio)
+    mlflow.log_metric("rmse",rmse)
+    mlflow.log_metric("mae",mae)
+    mlflow.log_metric("r2",r2)
+    mlflow.sklearn.log_model(lr,"sk_model2")    
+    mlflow.end_run()
         
 # mlflow ui --backend-store-uri ./mytracks
 
