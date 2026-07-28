@@ -37,6 +37,11 @@ if __name__ == "__main__":
     train_y = train[["quality"]]
     test_x = test.drop(["quality"],axis=1)
     test_y = test[["quality"]]
+    if not os.path.exists("datatwo"):
+        os.mkdir("datatwo")
+    data.to_csv("datatwo/winequality-red.csv")
+    train.to_csv("datatwo/train.csv")
+    test.to_csv("datatwo/test.csv")
 
     alpha = args.alpha
     l1_ratio = args.l1_ratio
@@ -78,7 +83,8 @@ if __name__ == "__main__":
     mlflow.log_params(params)
     mlflow.log_metrics(metrics)
     mlflow.sklearn.log_model(lr,"sk_model3")
-    mlflow.log_artifact("data/winequality-red.csv")
+    # mlflow.log_artifact("data/winequality-red.csv")
+    mlflow.log_artifacts("datatwo/")
     run = mlflow.active_run()
     print(f"active run name {run.info.run_name}")
     print(f"active run id {run.info.run_id}")
