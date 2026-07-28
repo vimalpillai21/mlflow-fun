@@ -77,7 +77,8 @@ if __name__ == "__main__":
     }
     mlflow.log_params(params)
     mlflow.log_metrics(metrics)
-    mlflow.sklearn.log_model(lr,"sk_model2")    
+    mlflow.sklearn.log_model(lr,"sk_model3")
+    mlflow.log_artifact("data/winequality-red.csv")
     run = mlflow.active_run()
     print(f"active run name {run.info.run_name}")
     print(f"active run id {run.info.run_id}")
