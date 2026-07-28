@@ -12,3 +12,4 @@ uv.lock
 mlruns/
 mytracks/
 mlflow.db
+myartifacts

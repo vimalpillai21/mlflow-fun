@@ -42,14 +42,14 @@ if __name__ == "__main__":
     l1_ratio = args.l1_ratio
     mlflow.set_tracking_uri("")
     print(f"tracking uri - {mlflow.get_tracking_uri()}")
-    exp = mlflow.set_experiment(experiment_name="experiment_5")
+    exp = mlflow.set_experiment(experiment_name="experiment_7")
     print(f"Name - {exp.name}")
     print(f"Exp ID - {exp.experiment_id}")
-    print(f"Artifact Location - {exp.artifact_location}")
+    print(f"Tags - {exp.tags}")
     print(f"Lifecycle Stage - {exp.lifecycle_stage}")
     print(f"Creation Time - {exp.creation_time}")
-    print(f"Tags - {exp.tags}")
-    with mlflow.start_run(experiment_id=exp.experiment_id):
+    print(f"Artifact Location - {exp.artifact_location}")
+    with mlflow.start_run(experiment_id=exp.experiment_id,run_name="qwer"):
     
         lr = ElasticNet(alpha=alpha, l1_ratio=l1_ratio, random_state=42)
         lr.fit(train_x,train_y)
