@@ -8,6 +8,7 @@ from sklearn.model_selection import train_test_split
 from sklearn.linear_model import ElasticNet
 import mlflow
 import mlflow.sklearn
+
 import os
 os.environ["MLFLOW_ALLOW_FILE_STORE"] = "true"
 
@@ -39,10 +40,22 @@ if __name__ == "__main__":
 
     alpha = args.alpha
     l1_ratio = args.l1_ratio
-    mlflow.set_tracking_uri("/home/vimalp/mlflow/test3")
-    exp = mlflow.set_experiment("exerpiment_1")
+
+    mlflow.set_tracking_uri("")
+    print(f"mlflow tracking uri - {mlflow.get_tracking_uri()}")
+    exp_id = mlflow.create_experiment(name="experiment_3",tags={
+        "version": "v1",
+        "priority": "p1"
+    })
+    exp = mlflow.get_experiment(experiment_id=exp_id)
+    print(f"Name - {exp.name}")
+    print(f"Exp ID: {exp.experiment_id}")
+    print(f"Tags: {exp.tags}") 
+    print(f"Artifact Location: {exp.artifact_location}")   
+    print(f"Lifecycle Stage: {exp.lifecycle_stage}")
+    print(f"Creation Time: {exp.creation_time}")
     with mlflow.start_run(experiment_id=exp.experiment_id):
-    
+
         lr = ElasticNet(alpha=alpha, l1_ratio=l1_ratio, random_state=42)
         lr.fit(train_x,train_y)
 
@@ -58,7 +71,7 @@ if __name__ == "__main__":
         mlflow.log_metric("rmse",rmse)
         mlflow.log_metric("mae",mae)
         mlflow.log_metric("r2",r2)
-        mlflow.sklearn.log_model(lr,"mymodel")
+        mlflow.sklearn.log_model(lr,"sk_model")    
         
         
 # mlflow ui --backend-store-uri ./mytracks
