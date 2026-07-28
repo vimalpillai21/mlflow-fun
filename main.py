@@ -49,8 +49,8 @@ if __name__ == "__main__":
     print(f"Lifecycle Stage - {exp.lifecycle_stage}")
     print(f"Creation Time - {exp.creation_time}")
     print(f"Artifact Location - {exp.artifact_location}")
-    mlflow.start_run(run_id="14ec9bec83bb47508b670adfd4d91157")
-
+    mlflow.start_run()
+    
     lr = ElasticNet(alpha=alpha, l1_ratio=l1_ratio, random_state=42)
     lr.fit(train_x,train_y)
 
@@ -67,6 +67,9 @@ if __name__ == "__main__":
     mlflow.log_metric("mae",mae)
     mlflow.log_metric("r2",r2)
     mlflow.sklearn.log_model(lr,"sk_model2")    
+    run = mlflow.active_run()
+    print(f"Active run id is  {run.info.run_id}")
+    print(f"Active run name is  {run.info.run_name}")
     mlflow.end_run()
         
 # mlflow ui --backend-store-uri ./mytracks
