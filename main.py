@@ -45,11 +45,9 @@ if __name__ == "__main__":
         print(f"last active run id - {last_run.info.run_id}")
         print(f"last active run name - {last_run.info.run_name}")
 
-
-
     mlflow.set_tracking_uri("")
     print(f"tracking uri - {mlflow.get_tracking_uri()}")
-    exp = mlflow.set_experiment(experiment_name="experiment_7")
+    exp = mlflow.set_experiment(experiment_name="experiment_8")
     print(f"Name - {exp.name}")
     print(f"Exp ID - {exp.experiment_id}")
     print(f"Tags - {exp.tags}")
@@ -68,11 +66,17 @@ if __name__ == "__main__":
     print(f"RMSE: {rmse}")
     print(f"MAE: {mae}")
     print(f"R2: {r2}")
-    mlflow.log_param("alpha",alpha)
-    mlflow.log_param("l1_ratio",l1_ratio)
-    mlflow.log_metric("rmse",rmse)
-    mlflow.log_metric("mae",mae)
-    mlflow.log_metric("r2",r2)
+    params = {
+        "alpha": alpha,
+        "l1_ratio": l1_ratio
+    }
+    metrics = {
+        "rmse": rmse,
+        "mae": mae,
+        "r2": r2
+    }
+    mlflow.log_params(params)
+    mlflow.log_metrics(metrics)
     mlflow.sklearn.log_model(lr,"sk_model2")    
     run = mlflow.active_run()
     print(f"active run name {run.info.run_name}")
