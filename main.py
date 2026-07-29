@@ -53,7 +53,7 @@ if __name__ == "__main__":
     mlflow.set_tracking_uri("")
     print(f"tracking uri - {mlflow.get_tracking_uri()}")
 
-    exp = mlflow.set_experiment(experiment_name="experiment_10")
+    exp = mlflow.set_experiment(experiment_name="experiment_11")
     print("First Experiment Elastic Net")
     print(f"Name - {exp.name}")
     print(f"Exp ID - {exp.experiment_id}")
@@ -72,7 +72,8 @@ if __name__ == "__main__":
     }
     mlflow.set_tags(tags)
 
-    mlflow.autolog(log_input_examples=False)
+    mlflow.sklearn.autolog(log_input_examples=True)
+
     lr = ElasticNet(alpha=alpha, l1_ratio=l1_ratio, random_state=42)
     lr.fit(train_x,train_y)
 
