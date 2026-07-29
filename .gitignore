@@ -14,3 +14,5 @@ mytracks/
 mlflow.db
 myartifacts
 datatwo
+mlflow-artifacts
+vimal.db

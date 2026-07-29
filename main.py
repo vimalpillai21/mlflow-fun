@@ -50,10 +50,10 @@ if __name__ == "__main__":
         print(f"last active run id - {last_run.info.run_id}")
         print(f"last active run name - {last_run.info.run_name}")
 
-    mlflow.set_tracking_uri("")
+    mlflow.set_tracking_uri("http://127.0.0.1:9000")
     print(f"tracking uri - {mlflow.get_tracking_uri()}")
 
-    exp = mlflow.set_experiment(experiment_name="experiment_11")
+    exp = mlflow.set_experiment(experiment_name="experiment_1")
     print("First Experiment Elastic Net")
     print(f"Name - {exp.name}")
     print(f"Exp ID - {exp.experiment_id}")
@@ -62,7 +62,7 @@ if __name__ == "__main__":
     print(f"Creation Time - {exp.creation_time}")
     print(f"Artifact Location - {exp.artifact_location}")
 
-    mlflow.start_run(run_name="run_4", experiment_id=exp.experiment_id)
+    mlflow.start_run(run_name="run_1", experiment_id=exp.experiment_id)
 
     mlflow.set_tag("release.version","v1")
     tags = {
