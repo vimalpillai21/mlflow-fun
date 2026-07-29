@@ -88,6 +88,10 @@ if __name__ == "__main__":
     run = mlflow.active_run()
     print(f"active run name {run.info.run_name}")
     print(f"active run id {run.info.run_id}")
+    artifact_uri = mlflow.get_artifact_uri()
+    print(f"artifact uri - {artifact_uri}")
+
+
     mlflow.end_run()
     last_run = mlflow.last_active_run()
     print(f"last active run id {last_run.info.run_id}")
