@@ -60,7 +60,16 @@ if __name__ == "__main__":
     print(f"Creation Time - {exp.creation_time}")
     print(f"Artifact Location - {exp.artifact_location}")
     mlflow.start_run()
-    
+
+    mlflow.set_tag("release.version","v1")
+    tags = {
+        "engineering": "ML Platform",
+        "release.candidate": "hello",
+        "release.ver": "v5"
+    }
+    mlflow.set_tags(tags)
+
+
     lr = ElasticNet(alpha=alpha, l1_ratio=l1_ratio, random_state=42)
     lr.fit(train_x,train_y)
 
