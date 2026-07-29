@@ -112,7 +112,8 @@ if __name__ == "__main__":
 
 ################## Second Run ##################################
     mlflow.start_run(run_name="run_2",experiment_id=exp.experiment_id)
-    
+    alpha = 0.9
+    l1_ratio = 0.9
     mlflow.set_tag("release.version","v1")
     tags = {
         "engineering": "ML Platform",
@@ -160,6 +161,8 @@ if __name__ == "__main__":
 
 ####################### Third Run #############################
     mlflow.start_run(run_name="run_3",experiment_id=exp.experiment_id)
+    alpha = 0.4
+    l1_ratio = 0.4
         
     mlflow.set_tag("release.version","v1")
     tags = {
