@@ -52,14 +52,16 @@ if __name__ == "__main__":
 
     mlflow.set_tracking_uri("")
     print(f"tracking uri - {mlflow.get_tracking_uri()}")
-    exp = mlflow.set_experiment(experiment_name="experiment_8")
+    exp = mlflow.set_experiment(experiment_name="experiment_9")
     print(f"Name - {exp.name}")
     print(f"Exp ID - {exp.experiment_id}")
     print(f"Tags - {exp.tags}")
     print(f"Lifecycle Stage - {exp.lifecycle_stage}")
     print(f"Creation Time - {exp.creation_time}")
     print(f"Artifact Location - {exp.artifact_location}")
-    mlflow.start_run()
+
+    ################### First Run #################################
+    mlflow.start_run(run_name="run_1", experiment_id=exp.experiment_id)
 
     mlflow.set_tag("release.version","v1")
     tags = {
@@ -105,6 +107,105 @@ if __name__ == "__main__":
     last_run = mlflow.last_active_run()
     print(f"last active run id {last_run.info.run_id}")
     print(f"last active run name {last_run.info.run_name}")
+
+
+
+################## Second Run ##################################
+    mlflow.start_run(run_name="run_2",experiment_id=exp.experiment_id)
+    
+    mlflow.set_tag("release.version","v1")
+    tags = {
+        "engineering": "ML Platform",
+        "release.candidate": "hello",
+        "release.ver": "v5"
+    }
+    mlflow.set_tags(tags)
+
+
+    lr = ElasticNet(alpha=alpha, l1_ratio=l1_ratio, random_state=42)
+    lr.fit(train_x,train_y)
+
+    predicted_qualities = lr.predict(test_x)
+    rmse, mae, r2 = eval_metrics(test_y, predicted_qualities)
+
+    print(f"Elasticnet model (alpha={alpha}, l1_ratio={l1_ratio})")
+    print(f"RMSE: {rmse}")
+    print(f"MAE: {mae}")
+    print(f"R2: {r2}")
+    params = {
+        "alpha": alpha,
+        "l1_ratio": l1_ratio
+    }
+    metrics = {
+        "rmse": rmse,
+        "mae": mae,
+        "r2": r2
+    }
+    mlflow.log_params(params)
+    mlflow.log_metrics(metrics)
+    mlflow.sklearn.log_model(lr,"sk_model3")
+    # mlflow.log_artifact("data/winequality-red.csv")
+    mlflow.log_artifacts("datatwo/")
+    run = mlflow.active_run()
+    print(f"active run name {run.info.run_name}")
+    print(f"active run id {run.info.run_id}")
+    artifact_uri = mlflow.get_artifact_uri()
+    print(f"artifact uri - {artifact_uri}")
+
+
+    mlflow.end_run()
+    last_run = mlflow.last_active_run()
+    print(f"last active run id {last_run.info.run_id}")
+    print(f"last active run name {last_run.info.run_name}")
+
+####################### Third Run #############################
+    mlflow.start_run(run_name="run_3",experiment_id=exp.experiment_id)
+        
+    mlflow.set_tag("release.version","v1")
+    tags = {
+        "engineering": "ML Platform",
+        "release.candidate": "hello",
+        "release.ver": "v5"
+    }
+    mlflow.set_tags(tags)
+
+
+    lr = ElasticNet(alpha=alpha, l1_ratio=l1_ratio, random_state=42)
+    lr.fit(train_x,train_y)
+
+    predicted_qualities = lr.predict(test_x)
+    rmse, mae, r2 = eval_metrics(test_y, predicted_qualities)
+
+    print(f"Elasticnet model (alpha={alpha}, l1_ratio={l1_ratio})")
+    print(f"RMSE: {rmse}")
+    print(f"MAE: {mae}")
+    print(f"R2: {r2}")
+    params = {
+        "alpha": alpha,
+        "l1_ratio": l1_ratio
+    }
+    metrics = {
+        "rmse": rmse,
+        "mae": mae,
+        "r2": r2
+    }
+    mlflow.log_params(params)
+    mlflow.log_metrics(metrics)
+    mlflow.sklearn.log_model(lr,"sk_model3")
+    # mlflow.log_artifact("data/winequality-red.csv")
+    mlflow.log_artifacts("datatwo/")
+    run = mlflow.active_run()
+    print(f"active run name {run.info.run_name}")
+    print(f"active run id {run.info.run_id}")
+    artifact_uri = mlflow.get_artifact_uri()
+    print(f"artifact uri - {artifact_uri}")
+
+
+    mlflow.end_run()
+    last_run = mlflow.last_active_run()
+    print(f"last active run id {last_run.info.run_id}")
+    print(f"last active run name {last_run.info.run_name}")
+    
 # mlflow ui --backend-store-uri ./mytracks
 
 
