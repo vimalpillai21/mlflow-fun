@@ -9,7 +9,7 @@ from sklearn.linear_model import ElasticNet, Ridge, Lasso
 import mlflow
 import mlflow.sklearn
 
-from mlflow.models.signature import ModelSignature
+from mlflow.models.signature import ModelSignature, infer_signature
 from mlflow.types.schema import Schema, ColSpec
 
 import os
@@ -56,7 +56,7 @@ if __name__ == "__main__":
     mlflow.set_tracking_uri("")
     print(f"tracking uri - {mlflow.get_tracking_uri()}")
 
-    exp = mlflow.set_experiment(experiment_name="experiment_21")
+    exp = mlflow.set_experiment(experiment_name="experiment_auto_sign")
     print("First Experiment Elastic Net")
     print(f"Name - {exp.name}")
     print(f"Exp ID - {exp.experiment_id}")
@@ -65,7 +65,7 @@ if __name__ == "__main__":
     print(f"Creation Time - {exp.creation_time}")
     print(f"Artifact Location - {exp.artifact_location}")
 
-    mlflow.start_run(run_name="run_21", experiment_id=exp.experiment_id)
+    mlflow.start_run(run_name="run_2", experiment_id=exp.experiment_id)
 
     mlflow.set_tag("release.version","v1")
     tags = {
@@ -76,6 +76,7 @@ if __name__ == "__main__":
     mlflow.set_tags(tags)
 
     mlflow.sklearn.autolog(
+        log_datasets=False,
         log_input_examples=False,
         log_model_signatures=False,
         log_models=False
@@ -99,32 +100,12 @@ if __name__ == "__main__":
     artifact_uri = mlflow.get_artifact_uri()
     print(f"artifact uri - {artifact_uri}")
 
-    input_data = [
-        {"name": "fixed acidity", "type": "double"},
-        {"name": "volatile acidity", "type": "double"},
-        {"name": "citric acid", "type": "double"},
-        {"name": "residual sugar","type": "double"},
-        {"name": "chlorides", "type": "double"},
-        {"name": "free sulfur dioxide", "type": "double"},
-        {"name": "total sulfur dioxide", "type": "double"},
-        {"name": "density", "type": "double"},
-        {"name": "pH", "type": "double"},
-        {"name": "sulphates", "type": "double"},
-        {"name": "alcohol", "type": "double"},
-        # {"name": "quality","type": "double"}
-    ]
+    
+    signature = infer_signature(test_x, predicted_qualities)
+    input_example = test_x.iloc[:5]
+    
 
-    output_data = [{"type":"long"}]
-    data_columns = list(data.columns)
-    data_columns.remove("quality")
-    input_example = {
-        col: train[col].values[:5] for col in data_columns
-    }
-
-    input_schema = Schema([ColSpec(col["type"],col["name"]) for col in input_data])
-    output_schema = Schema([ColSpec(col["type"]) for col in output_data])
-    model_signature = ModelSignature(inputs=input_schema, outputs=output_schema)
-    mlflow.sklearn.log_model(lr,"mymodel",signature=model_signature, input_example=input_example)
+    mlflow.sklearn.log_model(lr,"mymodel",signature=signature, input_example=input_example)
     print(f"model artifact uri - {mlflow.get_artifact_uri('mymodel')}")
 
 
