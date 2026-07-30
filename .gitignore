@@ -17,3 +17,4 @@ datatwo
 mlflow-artifacts
 vimal.db
 model
+sklearn_model.pkl

@@ -71,7 +71,7 @@ if __name__ == "__main__":
     print(f"Creation Time - {exp.creation_time}")
     print(f"Artifact Location - {exp.artifact_location}")
 
-    mlflow.start_run(run_name="run_4.5", experiment_id=exp.experiment_id)
+    mlflow.start_run(run_name="run_5.5", experiment_id=exp.experiment_id)
 
     mlflow.set_tag("release.version","v1")
     tags = {
@@ -138,12 +138,20 @@ if __name__ == "__main__":
     )
     
     
-    ld = mlflow.pyfunc.load_model(model_uri="runs:/a7edba7b878c413384d758ffed219cc9/sklearn_mlflow_pyfunc")
+    # ld = mlflow.pyfunc.load_model(model_uri="runs:/a7edba7b878c413384d758ffed219cc9/sklearn_mlflow_pyfunc")
+    # predicted_qual = ld.predict(test_x)
+    # (rmse, mae, r2) = eval_metrics(test_y, predicted_qual)
+    # print(f"RMSE: {rmse}")
+    # print(f"MAE: {mae}")
+    # print(f"R2: {r2}")
+
+    ld = mlflow.pyfunc.load_model(model_uri="runs:/0ed5ce545bb3475ea453ac682cfb5de4/sklearn_mlflow_pyfunc")
     predicted_qual = ld.predict(test_x)
-    (rmse, mae, r2) = eval_metrics(test_y, predicted_qual)
-    print(f"RMSE: {rmse}")
-    print(f"MAE: {mae}")
-    print(f"R2: {r2}")
+    (rmse, mae, r2) =eval_metrics(test_y, predicted_qual)
+    print(f"RMSE - {rmse}")
+    print(f"MAE - {mae}")
+    print(f"R2 - {r2}")
+
 
 
     mlflow.log_artifact("data/winequality-red.csv")
