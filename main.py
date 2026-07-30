@@ -15,6 +15,12 @@ from mlflow.types.schema import Schema, ColSpec
 import os
 os.environ["MLFLOW_ALLOW_FILE_STORE"] = "true"
 
+import sklearn
+import cloudpickle
+import joblib
+
+
+
 logging.basicConfig(level=logging.WARN)
 logger = logging.getLogger(__name__)
 
@@ -56,7 +62,7 @@ if __name__ == "__main__":
     mlflow.set_tracking_uri("")
     print(f"tracking uri - {mlflow.get_tracking_uri()}")
 
-    exp = mlflow.set_experiment(experiment_name="experiment_auto_sign")
+    exp = mlflow.set_experiment(experiment_name="experiment_custom_model")
     print("First Experiment Elastic Net")
     print(f"Name - {exp.name}")
     print(f"Exp ID - {exp.experiment_id}")
@@ -65,7 +71,7 @@ if __name__ == "__main__":
     print(f"Creation Time - {exp.creation_time}")
     print(f"Artifact Location - {exp.artifact_location}")
 
-    mlflow.start_run(run_name="run_5", experiment_id=exp.experiment_id)
+    mlflow.start_run(run_name="run_2", experiment_id=exp.experiment_id)
 
     mlflow.set_tag("release.version","v1")
     tags = {
@@ -100,18 +106,50 @@ if __name__ == "__main__":
     artifact_uri = mlflow.get_artifact_uri()
     print(f"artifact uri - {artifact_uri}")
 
-    
-    signature = infer_signature(test_x, predicted_qualities)
-    input_example = test_x.iloc[:5]
-    
+    sklearn_model_path = "sklearn_model.pkl"
+    joblib.dump(lr,sklearn_model_path)
+    artifacts = {
+        "sklearn_model": sklearn_model_path,
+        "data": "datatwo/"
+    }
+    class SklearnWrapper(mlflow.pyfunc.PythonModel):
+        def load_context(self,context):
+            self.sklearn_model = joblib.load(context.artifacts["sklearn_model"])
+        def predict(self,context, model_input):
+            return self.sklearn_model.predict(model_input.values)
 
-    # mlflow.sklearn.log_model(lr,"mymodel",signature=signature, input_example=input_example)
-    # print(f"model artifact uri - {mlflow.get_artifact_uri('mymodel')}")
+    conda_env = {
+        "channels": ["defaults"],
+        "dependencies": [
+            "python={}".format(3.10),
+            "pip",
+            {
+                "pip": [
+                    "mlflow=={}".format(mlflow.__version__),
+                    "scikit-learn=={}".format(sklearn.__version__),
+                    "cloudpickle=={}".format(cloudpickle.__version__),
+                ],
+            },
+        ],
+        "name": "sklearn_env",
+    }
 
-    mlflow.sklearn.save_model(lr,"model",signature=signature, input_example=input_example)
-    print(f"model artifact uri - {mlflow.get_artifact_uri('model')}")
-
+    mlflow.pyfunc.log_model(
+        artifact_path="sklearn_mlflow_pyfunc",
+        python_model=SklearnWrapper(),
+        artifacts=artifacts,
+        code_paths=["main.py"],
+        conda_env=conda_env
+    )
     
+    ld = mlflow.pyfunc.load_model(model_uri="runs:/a7edba7b878c413384d758ffed219cc9/sklearn_mlflow_pyfunc")
+    predicted_qual = ld.predict(test_x)
+    (rmse, mae, r2) = eval_metrics(test_y, predicted_qual)
+    print(f"RMSE: {rmse}")
+    print(f"MAE: {mae}")
+    print(f"R2: {r2}")
+
+
     mlflow.log_artifact("data/winequality-red.csv")
 
     mlflow.end_run()
