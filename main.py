@@ -71,7 +71,7 @@ if __name__ == "__main__":
     print(f"Creation Time - {exp.creation_time}")
     print(f"Artifact Location - {exp.artifact_location}")
 
-    mlflow.start_run(run_name="run_2", experiment_id=exp.experiment_id)
+    mlflow.start_run(run_name="run_4.5", experiment_id=exp.experiment_id)
 
     mlflow.set_tag("release.version","v1")
     tags = {
@@ -112,11 +112,6 @@ if __name__ == "__main__":
         "sklearn_model": sklearn_model_path,
         "data": "datatwo/"
     }
-    class SklearnWrapper(mlflow.pyfunc.PythonModel):
-        def load_context(self,context):
-            self.sklearn_model = joblib.load(context.artifacts["sklearn_model"])
-        def predict(self,context, model_input):
-            return self.sklearn_model.predict(model_input.values)
 
     conda_env = {
         "channels": ["defaults"],
@@ -136,11 +131,12 @@ if __name__ == "__main__":
 
     mlflow.pyfunc.log_model(
         artifact_path="sklearn_mlflow_pyfunc",
-        python_model=SklearnWrapper(),
         artifacts=artifacts,
-        code_paths=["main.py"],
-        conda_env=conda_env
+        python_model="model.py",
+        conda_env=conda_env,
+        code_paths=["main.py"]
     )
+    
     
     ld = mlflow.pyfunc.load_model(model_uri="runs:/a7edba7b878c413384d758ffed219cc9/sklearn_mlflow_pyfunc")
     predicted_qual = ld.predict(test_x)
