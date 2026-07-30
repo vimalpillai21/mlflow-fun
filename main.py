@@ -65,7 +65,7 @@ if __name__ == "__main__":
     print(f"Creation Time - {exp.creation_time}")
     print(f"Artifact Location - {exp.artifact_location}")
 
-    mlflow.start_run(run_name="run_2", experiment_id=exp.experiment_id)
+    mlflow.start_run(run_name="run_5", experiment_id=exp.experiment_id)
 
     mlflow.set_tag("release.version","v1")
     tags = {
@@ -105,10 +105,13 @@ if __name__ == "__main__":
     input_example = test_x.iloc[:5]
     
 
-    mlflow.sklearn.log_model(lr,"mymodel",signature=signature, input_example=input_example)
-    print(f"model artifact uri - {mlflow.get_artifact_uri('mymodel')}")
+    # mlflow.sklearn.log_model(lr,"mymodel",signature=signature, input_example=input_example)
+    # print(f"model artifact uri - {mlflow.get_artifact_uri('mymodel')}")
 
+    mlflow.sklearn.save_model(lr,"model",signature=signature, input_example=input_example)
+    print(f"model artifact uri - {mlflow.get_artifact_uri('model')}")
 
+    
     mlflow.log_artifact("data/winequality-red.csv")
 
     mlflow.end_run()
