@@ -8,8 +8,10 @@ from sklearn.model_selection import train_test_split
 from sklearn.linear_model import ElasticNet, Ridge, Lasso
 import mlflow
 import mlflow.sklearn
+import matplotlib.pyplot as plt
 
 from mlflow.models.signature import ModelSignature, infer_signature
+from mlflow.models import make_metric
 from mlflow.types.schema import Schema, ColSpec
 
 import os
@@ -71,7 +73,7 @@ if __name__ == "__main__":
     print(f"Creation Time - {exp.creation_time}")
     print(f"Artifact Location - {exp.artifact_location}")
 
-    mlflow.start_run(run_name="run_1", experiment_id=exp.experiment_id)
+    mlflow.start_run(run_name="run_2", experiment_id=exp.experiment_id)
 
     mlflow.set_tag("release.version","v1")
     tags = {
@@ -138,18 +140,52 @@ if __name__ == "__main__":
         conda_env=conda_env,
         code_paths=["main.py"]
     )
-    
+
+    def squared_diff_plus_one(eval_df, _builtin_metrics):
+        return np.sum(np.abs(eval_df["prediction"] - eval_df["target"] + 1) ** 2)
+
+    def sum_on_target_divided_by_two(_eval_df, builtin_metrics):
+        return builtin_metrics["sum_on_target"] / 2
+
+    squared_diff_plus_one_metric = make_metric(
+        eval_fn=squared_diff_plus_one,
+        greater_is_better=False,
+        name="squared diff plus one"
+    )
+
+    sum_on_target_divided_by_two_metric = make_metric(
+        eval_fn=sum_on_target_divided_by_two,
+        greater_is_better=False,
+        name="sum on target divided by two"
+    )
+
+    def prediction_target_scatter(eval_df,_builtin_metrics, artifacts_dir):
+        plt.scatter(eval_df["target"],eval_df["prediction"])
+        plt.xlabel("Target")
+        plt.ylabel("Prediction")
+        plt.title("Target vs Prediction")
+        plot_path = os.path.join(artifacts_dir,"example_scatter_plot.png")
+        plt.savefig(plot_path)
+        return {"example_scatter_plot_artifact": plot_path}
+
+
     mlflow.evaluate(
         model=model_info.model_uri,
         data=test,
         targets="quality",
         model_type="regressor",
-        evaluators=["default"]
+        evaluators=["default"],
+        extra_metrics=[
+            squared_diff_plus_one_metric,
+            sum_on_target_divided_by_two_metric
+        ],
+        custom_artifacts=[
+            prediction_target_scatter
+        ]
     )
+
     artifact_uri = mlflow.get_artifact_uri()
-    print(f"artifact_uri = {artifact_uri}")
-
-
+    print(f"artifact uri - {artifact_uri}")
 
     mlflow.end_run()
     last_run = mlflow.last_active_run()
