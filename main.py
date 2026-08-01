@@ -62,7 +62,7 @@ if __name__ == "__main__":
     mlflow.set_tracking_uri("")
     print(f"tracking uri - {mlflow.get_tracking_uri()}")
 
-    exp = mlflow.set_experiment(experiment_name="experiment_custom_model")
+    exp = mlflow.set_experiment(experiment_name="experiment_model_evaluate_2")
     print("First Experiment Elastic Net")
     print(f"Name - {exp.name}")
     print(f"Exp ID - {exp.experiment_id}")
@@ -71,7 +71,7 @@ if __name__ == "__main__":
     print(f"Creation Time - {exp.creation_time}")
     print(f"Artifact Location - {exp.artifact_location}")
 
-    mlflow.start_run(run_name="run_5.5", experiment_id=exp.experiment_id)
+    mlflow.start_run(run_name="run_1", experiment_id=exp.experiment_id)
 
     mlflow.set_tag("release.version","v1")
     tags = {
@@ -129,7 +129,9 @@ if __name__ == "__main__":
         "name": "sklearn_env",
     }
 
-    mlflow.pyfunc.log_model(
+    
+    model_info = mlflow.pyfunc.log_model(
+        await_registration_for=30,
         artifact_path="sklearn_mlflow_pyfunc",
         artifacts=artifacts,
         python_model="model.py",
@@ -137,24 +139,17 @@ if __name__ == "__main__":
         code_paths=["main.py"]
     )
     
-    
-    # ld = mlflow.pyfunc.load_model(model_uri="runs:/a7edba7b878c413384d758ffed219cc9/sklearn_mlflow_pyfunc")
-    # predicted_qual = ld.predict(test_x)
-    # (rmse, mae, r2) = eval_metrics(test_y, predicted_qual)
-    # print(f"RMSE: {rmse}")
-    # print(f"MAE: {mae}")
-    # print(f"R2: {r2}")
-
-    ld = mlflow.pyfunc.load_model(model_uri="runs:/0ed5ce545bb3475ea453ac682cfb5de4/sklearn_mlflow_pyfunc")
-    predicted_qual = ld.predict(test_x)
-    (rmse, mae, r2) =eval_metrics(test_y, predicted_qual)
-    print(f"RMSE - {rmse}")
-    print(f"MAE - {mae}")
-    print(f"R2 - {r2}")
+    mlflow.evaluate(
+        model=model_info.model_uri,
+        data=test,
+        targets="quality",
+        model_type="regressor",
+        evaluators=["default"]
+    )
+    artifact_uri = mlflow.get_artifact_uri()
+    print(f"artifact_uri = {artifact_uri}")
 
 
-
-    mlflow.log_artifact("data/winequality-red.csv")
 
     mlflow.end_run()
     last_run = mlflow.last_active_run()
