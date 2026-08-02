@@ -18,3 +18,4 @@ mlflow-artifacts
 vimal.db
 model
 sklearn_model.pkl
+baseline_sklearn_model.pkl

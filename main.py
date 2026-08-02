@@ -41,14 +41,6 @@ def eval_metrics(actual, pred):
     r2 = r2_score(actual, pred)
     return rmse, mae, r2
 
-class SklearnWrapper(mlflow.pyfunc.PythonModel):
-    def __init__(self, artifacts_name):
-        self.artifacts_name = artifacts_name
-    def load_context(self, context):
-        self.sklearn_model = joblib.load(context.artifacts[self.artifacts_name])
-    def predict(self, context, model_input):
-        return self.sklearn_model.predict(model_input.values)
-
 def squared_diff_plus_one(eval_df, _builtin_metrics):
         return np.sum(np.abs(eval_df["prediction"] - eval_df["target"] + 1) ** 2)
 
@@ -137,7 +129,7 @@ if __name__ == "__main__":
         )
     }
 
-    mlflow.start_run(run_name="run_13", experiment_id=exp.experiment_id)
+    mlflow.start_run(run_name="run_16", experiment_id=exp.experiment_id)
 
     mlflow.set_tag("release.version","v1")
     tags = {
@@ -185,9 +177,11 @@ if __name__ == "__main__":
                 await_registration_for=30,
                 artifact_path="sklearn_mlflow_pyfunc",
                 artifacts=artifacts,
-                python_model=SklearnWrapper("sklearn_model"),
+                python_model="model.py",
                 conda_env=conda_env,
-                code_paths=["main.py"]
+                code_paths=["main.py"],
+                model_config={"artifacts_name":"sklearn_model"}
+                
             )
         result = mlflow.evaluate(
                 model=model_info.model_uri,
@@ -199,6 +193,9 @@ if __name__ == "__main__":
                     squared_diff_plus_one_metric,
                     sum_on_target_divided_by_two_metric
                 ],
+                custom_artifacts=[
+                    prediction_target_scatter
+                ]
             )
 
     with mlflow.start_run(run_name="baseline",nested=True) as baseline_run: 
@@ -226,10 +223,11 @@ if __name__ == "__main__":
 
         baseline_model_info = mlflow.pyfunc.log_model(
             artifact_path = "baseline_sklearn_mlflow_pyfunc",
-            python_model=SklearnWrapper("baseline_sklearn_model"),
+            python_model="model.py",
             artifacts=baseline_artifacts,
             code_paths=["main.py"],
-            conda_env=conda_env
+            conda_env=conda_env,
+            model_config={"artifacts_name":"baseline_sklearn_model"}
         )
 
 
