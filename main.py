@@ -45,7 +45,7 @@ if __name__ == "__main__":
         print(f"last active run id - {last_run.info.run_id}")
         print(f"last active run name - {last_run.info.run_name}")
 
-    mlflow.set_tracking_uri("")
+    mlflow.set_tracking_uri("http://127.0.0.1:5000")
     print(f"tracking uri - {mlflow.get_tracking_uri()}")
     exp = mlflow.set_experiment(experiment_name="experiment_model_register")
     print(f"Name - {exp.name}")
@@ -77,7 +77,7 @@ if __name__ == "__main__":
     }
     mlflow.log_params(params)
     mlflow.log_metrics(metrics)
-    mlflow.sklearn.log_model(lr,"sklearn_model_1", registered_model_name="elasticnet-api")
+    mlflow.sklearn.log_model(sk_model=lr,name="sklearn_model_1", registered_model_name="elasticnet-api")
     run = mlflow.active_run()
     print(f"active run name {run.info.run_name}")
     print(f"active run id {run.info.run_id}")
