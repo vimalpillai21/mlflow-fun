@@ -13,3 +13,7 @@ mlruns/
 mytracks/
 mlflow.db
 myartifacts
+baseline_sklearn_model.pkl
+sklearn_model.pkl
+vimal.db
+datatwo

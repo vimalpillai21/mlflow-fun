@@ -16,8 +16,8 @@ logging.basicConfig(level=logging.WARN)
 logger = logging.getLogger(__name__)
 
 parser = argparse.ArgumentParser()
-parser.add_argument("--alpha", type=float, required=False, default=0.7)
-parser.add_argument("--l1_ratio", type=float, required=False, default=0.7)
+parser.add_argument("--alpha", type=float, required=False, default=0.4)
+parser.add_argument("--l1_ratio", type=float, required=False, default=0.4)
 
 args = parser.parse_args()
 
@@ -47,14 +47,14 @@ if __name__ == "__main__":
 
     mlflow.set_tracking_uri("")
     print(f"tracking uri - {mlflow.get_tracking_uri()}")
-    exp = mlflow.set_experiment(experiment_name="experiment_8")
+    exp = mlflow.set_experiment(experiment_name="experiment_model_register")
     print(f"Name - {exp.name}")
     print(f"Exp ID - {exp.experiment_id}")
     print(f"Tags - {exp.tags}")
     print(f"Lifecycle Stage - {exp.lifecycle_stage}")
     print(f"Creation Time - {exp.creation_time}")
     print(f"Artifact Location - {exp.artifact_location}")
-    mlflow.start_run()
+    mlflow.start_run(run_name="run_1")
     
     lr = ElasticNet(alpha=alpha, l1_ratio=l1_ratio, random_state=42)
     lr.fit(train_x,train_y)
@@ -77,7 +77,7 @@ if __name__ == "__main__":
     }
     mlflow.log_params(params)
     mlflow.log_metrics(metrics)
-    mlflow.sklearn.log_model(lr,"sk_model2")    
+    mlflow.sklearn.log_model(lr,"sklearn_model_1", registered_model_name="elasticnet-api")
     run = mlflow.active_run()
     print(f"active run name {run.info.run_name}")
     print(f"active run id {run.info.run_id}")
