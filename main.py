@@ -47,14 +47,14 @@ if __name__ == "__main__":
 
     mlflow.set_tracking_uri("http://127.0.0.1:5000")
     print(f"tracking uri - {mlflow.get_tracking_uri()}")
-    exp = mlflow.set_experiment(experiment_name="experiment_model_register")
+    exp = mlflow.set_experiment(experiment_name="experiment_model_register_2")
     print(f"Name - {exp.name}")
     print(f"Exp ID - {exp.experiment_id}")
     print(f"Tags - {exp.tags}")
     print(f"Lifecycle Stage - {exp.lifecycle_stage}")
     print(f"Creation Time - {exp.creation_time}")
     print(f"Artifact Location - {exp.artifact_location}")
-    mlflow.start_run(run_name="run_1")
+    mlflow.start_run(run_name="run_5")
     
     lr = ElasticNet(alpha=alpha, l1_ratio=l1_ratio, random_state=42)
     lr.fit(train_x,train_y)
@@ -77,8 +77,25 @@ if __name__ == "__main__":
     }
     mlflow.log_params(params)
     mlflow.log_metrics(metrics)
-    mlflow.sklearn.log_model(sk_model=lr,name="sklearn_model_1", registered_model_name="elasticnet-api")
+    mlflow.sklearn.log_model(sk_model=lr,name="sklearn_model_1")
     run = mlflow.active_run()
+
+    mlflow.register_model(
+        model_uri=f"runs:/{run.info.run_id}/sklearn_model_1",
+        name="elastic-net-2",
+        await_registration_for=30
+    )
+    ld = mlflow.pyfunc.load_model(
+        model_uri="models:/elastic-net-2/2"
+    )
+    predicted_qualities = ld.predict(test_x)
+    (rmse, mae, r2) = eval_metrics(test_y, predicted_qualities)
+    print(f"RMSE_test: {rmse}")
+    print(f"MAE_test: {mae}")
+    print(f"R2_test: {r2}")
+
+
+    
     print(f"active run name {run.info.run_name}")
     print(f"active run id {run.info.run_id}")
     mlflow.end_run()
