@@ -6,9 +6,9 @@ mlflow.set_tracking_uri("http://127.0.0.1:5000")
 client = MlflowClient()
 
 experiment_id = "1"
-client.set_experiment_tag(experiment_id,"framework","sklearn")
 
-exp = client.get_experiment(experiment_id)
+client.rename_experiment("1","hello there")
+exp = client.get_experiment_by_name("hello there")
 
 print(f"ID: {exp.experiment_id}")
 print(f"Name: {exp.name}")
