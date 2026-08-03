@@ -7,4 +7,4 @@ client = MlflowClient()
 
 experiment_id = "1"
 
-client.delete_experiment("1")
+client.restore_experiment("1")
