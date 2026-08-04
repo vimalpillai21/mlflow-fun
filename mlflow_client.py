@@ -11,25 +11,17 @@ from sklearn.linear_model import ElasticNet
 mlflow.set_tracking_uri("http://127.0.0.1:5000")
 client = MlflowClient()
 
-run = client.get_run("67f3d0a9ae884da99c61d2b2def01e04")
 
-print(f"Run tags: {run.data.tags}")
-print(f"Experiment ID: {run.info.experiment_id}")
-print(f"Run Name: {run.info.run_name}")
-print(f"Run ID: {run.info.run_id}")
-print(f"Lifecycle stage: {run.info.lifecycle_stage}")
-print(f"Run status: {run.info.status}")
+runs = client.search_runs(
+    experiment_ids=["0","1"],
+    run_view_type=ViewType.ALL,
+    order_by=["run_id ASC"],
+    filter_string="run_name = 'ml run 1 updated'"
+)
 
-# client.delete_run("67f3d0a9ae884da99c61d2b2def01e04")
-client.restore_run("67f3d0a9ae884da99c61d2b2def01e04")
-run = client.get_run("67f3d0a9ae884da99c61d2b2def01e04")
+for run in runs:
+    print(f"Rund ID: {run.info.run_id}, Run Name: {run.info.run_name}")
 
-print(f"Run tags: {run.data.tags}")
-print(f"Experiment ID: {run.info.experiment_id}")
-print(f"Run Name: {run.info.run_name}")
-print(f"Run ID: {run.info.run_id}")
-print(f"Lifecycle stage: {run.info.lifecycle_stage}")
-print(f"Run status: {run.info.status}")
 
 
 # client.update_run(run.info.run_id,status="FINISHED",name="ml run 1 updated")
