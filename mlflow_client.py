@@ -11,25 +11,38 @@ from sklearn.linear_model import ElasticNet
 mlflow.set_tracking_uri("http://127.0.0.1:5000")
 client = MlflowClient()
 
-# client.create_registered_model(
-#     name="linear_regression_model",
-#     tags={
-#         "framework": "sklearn",
-#         "model": "ElasticNet"
-#     },
-#     description="Elastic Net model trained on wine quality dataset"
-# )
-
-client.create_model_version(
+client.set_model_version_tag(
     name="linear_regression_model",
-    source="runs:/64daf201eace49eebd694a9a585c09f0/lr_model",
-    tags={
-        "framework":"sklearn",
-        "hyperparameters": "Alpha and l1_ratio parameters"
-    },
-    description="A second linear regression model trained with alpha and l1_ratio parameters"
+    version="1",
+    key="framework",
+    value="pytorch"
 )
 
+client.set_model_version_tag(
+    name="linear_regression_model",
+    version="1",
+    key="datatype",
+    value="float"
+)
+
+client.update_model_version(
+    name="linear_regression_model",
+    version="1",
+    description="Second Elastic Net model"
+)
+
+# client.transition_model_version_stage(
+#     name="linear_regression_model",
+#     version="1",
+#     stage="Staging",
+#     archive_existing_versions=False
+# )
+
+client.set_registered_model_alias(
+    name="linear_regression_model",
+    version=1,
+    alias="champion"
+)
 
 
 # client.update_run(run.info.run_id,status="FINISHED",name="ml run 1 updated")
