@@ -11,37 +11,45 @@ from sklearn.linear_model import ElasticNet
 mlflow.set_tracking_uri("http://127.0.0.1:5000")
 client = MlflowClient()
 
-client.set_model_version_tag(
-    name="linear_regression_model",
-    version="1",
-    key="framework",
-    value="pytorch"
-)
-
-client.set_model_version_tag(
-    name="linear_regression_model",
-    version="1",
-    key="datatype",
-    value="float"
-)
-
-client.update_model_version(
-    name="linear_regression_model",
-    version="1",
-    description="Second Elastic Net model"
-)
-
-# client.transition_model_version_stage(
+# mv = client.get_model_version(
 #     name="linear_regression_model",
-#     version="1",
-#     stage="Staging",
-#     archive_existing_versions=False
+#     version="1"
+# )
+# print(f"name: {mv.name}")
+# print(f"version: {mv.version}")
+# print(f"tags: {mv.tags}")
+# print(f"description: {mv.description}")
+# print(f"stage: {mv.current_stage}")
+# print(f"aliases: {mv.aliases}")
+
+# mvs = client.search_model_versions(
+#     filter_string="tags.`framework` = 'pytorch'",
+#     max_results=10,
+#     order_by=["name ASC"]
 # )
 
-client.set_registered_model_alias(
-    name="linear_regression_model",
-    version=1,
-    alias="champion"
+# mvs = client.search_model_versions(
+#     filter_string="name = 'lr-model'",
+#     max_results=10,
+#     order_by=["name ASC"]
+# )
+
+
+# for mv in mvs:
+#     print(f"name: {mv.name}, tags: {mv.tags}")
+
+
+
+client.transition_model_version_stage( # --> deprecated func
+    name="lr-model",
+    version="1",
+    stage="Archived",
+    archive_existing_versions=False
+)
+
+client.delete_model_version(
+    name="lr-model",
+    version="1"
 )
 
 
